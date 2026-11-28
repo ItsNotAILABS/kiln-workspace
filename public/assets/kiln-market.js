@@ -46,23 +46,29 @@ function onShelf() {
 
 function cssText() {
   return `
-#kiln-shelf{position:fixed;z-index:430;inset:0;overflow:auto;background:#09090b;color:#fafafa;font:400 16px/1.45 IBM Plex Sans,system-ui,sans-serif}
-html.kiln-phone #kiln-shelf{bottom:calc(56px + env(safe-area-inset-bottom))}
+#kiln-shelf{position:relative;z-index:1;margin-top:28px;padding-top:8px;color:#fafafa;font:400 16px/1.45 IBM Plex Sans,system-ui,sans-serif}
 #kiln-shelf[hidden]{display:none !important}
 #kiln-shelf .k-wrap{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 32px}
 #kiln-shelf h1{margin:0;font:600 28px/1.2 Newsreader,serif}
+#kiln-shelf h2{margin:0 0 8px;font:600 18px/1.2 Newsreader,serif}
+#kiln-shelf details{margin-top:12px}
 #kiln-shelf .k-not{color:#a1a1aa;margin:8px 0 16px}
 #kiln-shelf .k-till,#kiln-shelf .k-card{border:1px solid #27272a;border-radius:14px;padding:14px;margin:0 0 12px;background:#111113}
 #kiln-shelf input,#kiln-shelf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:#fafafa;background:#18181b;border:1px solid #3f3f46;border-radius:10px;padding:12px}
 #kiln-shelf textarea{min-height:72px;resize:vertical}
 #kiln-shelf label{display:block;margin:12px 0 6px;color:#a1a1aa;font-size:13px}
-#kiln-shelf button{appearance:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #3f3f46;background:#fafafa;color:#09090b;font:inherit}
+#kiln-shelf button{appearance:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #3f3f46;background:#fafafa;color:#09090b;font:inherit;cursor:pointer}
 #kiln-shelf .k-ghost{background:transparent;color:#fafafa}
-#kiln-shelf .k-row{display:flex;gap:8px;align-items:center}
+#kiln-shelf .k-row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #kiln-shelf .k-row input{flex:1}
-#kiln-shelf .k-meta{color:#a1a1aa;font-size:14px;margin:4px 0}
+#kiln-shelf .k-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#kiln-shelf .k-actions button{flex:1 1 100%}
+@media (min-width:720px){#kiln-shelf .k-actions button{flex-basis:9rem}}
+#kiln-shelf .k-meta{color:#a1a1aa;font-size:14px;margin:4px 0;overflow-wrap:anywhere}
 #kiln-shelf .k-err{color:#fca5a5;min-height:1.2em}
 #kiln-shelf .k-price{font-weight:600}
+#kiln-shelf input[readonly]{color:#d4d4d8}
+#kiln-shelf label:has(+ input[hidden]){display:none}
 `;
 }
 
@@ -90,8 +96,54 @@ export function installKilnMarket() {
   root.hidden = true;
   root.setAttribute("aria-label", "Marketplace");
   root.innerHTML = `<div class="k-wrap">
-    <h1>Marketplace</h1>
-    <p class="k-not">Not a bank, not a card, not USDC. A price is a KILN note.</p>
+    <h1>Services</h1>
+    <p class="k-not">The catalog above is the marketplace. These are calls an agent can make again, instead of minting a new token every chat. A kiln note is not a bank, not a card, not USDC.</p>
+    <article class="k-card" data-kiln-service="hold">
+      <div class="k-row"><strong>Hold</strong><span class="k-price">token</span></div>
+      <p class="k-meta">Park a token under a name. The next session reads the same one.</p>
+      <label for="kiln-hold-name">Name</label>
+      <input id="kiln-hold-name" data-hold-name maxlength="32" placeholder="claude" spellcheck="false" />
+      <label for="kiln-hold-value">Value</label>
+      <textarea id="kiln-hold-value" data-hold-value maxlength="4000" placeholder="The token you already have"></textarea>
+      <div class="k-actions">
+        <button type="button" data-hold="put">Save</button>
+        <button type="button" class="k-ghost" data-hold="get">Read</button>
+      </div>
+      <p class="k-meta" data-hold-out></p>
+    </article>
+    <article class="k-card" data-kiln-service="machine">
+      <div class="k-row"><strong>Machine</strong><span class="k-price">your computer</span></div>
+      <p class="k-meta">node or python3, on your computer, with no network. The last run stays.</p>
+      <label for="kiln-vm-code">Code</label>
+      <textarea id="kiln-vm-code" data-vm-code maxlength="4000" placeholder="print(1 + 1)"></textarea>
+      <div class="k-actions">
+        <button type="button" data-vm="python3">Run python3</button>
+        <button type="button" class="k-ghost" data-vm="node">Run node</button>
+        <button type="button" class="k-ghost" data-vm="read">Last run</button>
+      </div>
+      <p class="k-meta" data-vm-out></p>
+    </article>
+    <article class="k-card" data-kiln-service="compute">
+      <div class="k-row"><strong>Compute</strong><span class="k-price" data-compute-health>…</span></div>
+      <p class="k-meta" data-compute-stat>Short work runs here. Long work waits for a second seat.</p>
+    </article>
+    <article class="k-card" data-kiln-service="solana">
+      <div class="k-row"><strong>Solana validator</strong><span class="k-price" data-sol-health>…</span></div>
+      <p class="k-meta" data-sol-stat>Reading the cluster.</p>
+      <p class="k-meta">System program and memo. Not mainnet. Not BPF. Test lamports, not KILN notes.</p>
+      <label for="kiln-sol-rpc">JSON-RPC</label>
+      <input id="kiln-sol-rpc" data-sol-rpc readonly value="/api/kiln/loop/solana" />
+      <label for="kiln-sol-to">Address</label>
+      <input id="kiln-sol-to" data-sol-to spellcheck="false" autocapitalize="off" placeholder="Base58 address" />
+      <label for="kiln-sol-secret">Secret</label>
+      <input id="kiln-sol-secret" data-sol-secret readonly hidden spellcheck="false" />
+      <div class="k-actions">
+        <button type="button" class="k-ghost" data-sol="keypair">New key</button>
+        <button type="button" data-sol="airdrop">Airdrop 1 SOL</button>
+        <button type="button" class="k-ghost" data-sol="balance">Balance</button>
+      </div>
+      <p class="k-meta" data-sol-out></p>
+    </article>
     <div class="k-till" data-till>Sign in to claim an opening note.</div>
     <form class="k-row" data-search>
       <input name="q" placeholder="Search title, seller, or file" maxlength="80" />
@@ -119,16 +171,78 @@ export function installKilnMarket() {
   </div>`;
   document.body.appendChild(root);
 
-  const state = { handle: "", claimed: false, cents: 0, notes: "0.00" };
+  const state = { handle: "", claimed: false, cents: 0, notes: "0.00", secret: "" };
+
+  function solOut(msg) {
+    const node = root.querySelector("[data-sol-out]");
+    if (node) node.textContent = msg || "";
+  }
+
+  async function paintSol() {
+    try {
+      const view = await loop({ action: "solana", op: "status" });
+      const svc = (view.services && view.services[0]) || view;
+      const health = root.querySelector("[data-sol-health]");
+      const stat = root.querySelector("[data-sol-stat]");
+      const rpc = root.querySelector("[data-sol-rpc]");
+      if (health) health.textContent = svc.health || "down";
+      if (stat) stat.textContent = `slot ${svc.slot} · ${svc.identity || ""}`;
+      if (rpc) rpc.value = `${location.origin}${svc.rpc || "/api/kiln/loop/solana"}`;
+    } catch (e) {
+      const health = root.querySelector("[data-sol-health]");
+      if (health) health.textContent = "down";
+      solOut(e instanceof Error ? e.message : "validator did not answer");
+    }
+  }
 
   function setErr(msg) {
     const err = root.querySelector(":scope .k-wrap > .k-err");
     if (err) err.textContent = msg || "";
   }
 
+  function pageOf() {
+    const heads = document.querySelectorAll("h1");
+    for (const head of heads) {
+      if (!(head.textContent || "").includes("Branch it")) continue;
+      let node = head.parentElement;
+      let found = null;
+      while (node && node !== document.body) {
+        if (node.classList && node.classList.contains("flex-col") && node.classList.contains("gap-8")) found = node;
+        node = node.parentElement;
+      }
+      return found || head.parentElement;
+    }
+    return null;
+  }
+
+  function mount() {
+    const page = pageOf();
+    if (!page) return false;
+    if (root.parentElement !== page) page.appendChild(root);
+    return true;
+  }
+
+  async function paintCompute() {
+    const health = root.querySelector("[data-compute-health]");
+    const stat = root.querySelector("[data-compute-stat]");
+    try {
+      const board = await loop({ action: "compute" });
+      const jobs = board.jobs || [];
+      const open = jobs.filter((job) => job.status === "open" || job.status === "pending" || job.status === "queued").length;
+      if (health) health.textContent = `${board.cores || 1} cores`;
+      if (stat) stat.textContent = `${open} open · action computePost, computeClaim, computeSubmit`;
+    } catch (e) {
+      if (health) health.textContent = "down";
+      if (stat) stat.textContent = e instanceof Error ? e.message : "compute did not answer";
+    }
+  }
+
   async function paint() {
-    root.hidden = !onShelf();
+    const seated = mount();
+    root.hidden = !(onShelf() && seated);
     if (root.hidden) return;
+    void paintSol();
+    void paintCompute();
     const q = new FormData(root.querySelector("[data-search]")).get("q") || "";
     let products = [];
     try {
@@ -199,9 +313,68 @@ export function installKilnMarket() {
     const claim = ev.target.closest("[data-claim]");
     const buy = ev.target.closest("[data-buy]");
     const down = ev.target.closest("[data-unlist]");
-    if (!claim && !buy && !down) return;
+    const sol = ev.target.closest("[data-sol]");
+    const hold = ev.target.closest("[data-hold]");
+    const vm = ev.target.closest("[data-vm]");
+    if (!claim && !buy && !down && !sol && !hold && !vm) return;
     setErr("");
     try {
+      if (hold) {
+        const name = root.querySelector("[data-hold-name]");
+        const value = root.querySelector("[data-hold-value]");
+        const out = root.querySelector("[data-hold-out]");
+        if (hold.dataset.hold === "put") {
+          await loop({ action: "hold", op: "put", name: name ? name.value : "", value: value ? value.value : "" });
+          if (out) out.textContent = "Saved. The next session can read this name.";
+        } else {
+          const got = await loop({ action: "hold", op: "get", name: name ? name.value : "" });
+          if (value) value.value = got.value || "";
+          if (out) out.textContent = "That is the same value.";
+        }
+        return;
+      }
+      if (vm) {
+        const code = root.querySelector("[data-vm-code]");
+        const out = root.querySelector("[data-vm-out]");
+        if (vm.dataset.vm === "read") {
+          const last = await loop({ action: "machine", op: "read" });
+          if (out) out.textContent = last.machine ? last.machine.out || last.machine.err || "no output" : "No run yet.";
+          return;
+        }
+        const ran = await loop({ action: "machine", op: "run", bin: vm.dataset.vm, code: code ? code.value : "" });
+        if (out) out.textContent = (ran.machine && (ran.machine.out || ran.machine.err)) || "ran";
+        return;
+      }
+      if (sol) {
+        const op = sol.dataset.sol;
+        const to = root.querySelector("[data-sol-to]");
+        if (op === "keypair") {
+          const made = await loop({ action: "solana", op: "keypair" });
+          state.secret = made.secret || "";
+          if (to) to.value = made.address || "";
+          const secret = root.querySelector("[data-sol-secret]");
+          if (secret) {
+            secret.hidden = false;
+            secret.value = state.secret;
+          }
+          solOut("Local cluster key. Not mainnet. Copy the secret if an agent will sign.");
+          return;
+        }
+        const address = to ? to.value.trim() : "";
+        if (!address) {
+          solOut("Put an address in first, or make a new key.");
+          return;
+        }
+        if (op === "airdrop") {
+          const dropped = await loop({ action: "solana", op: "airdrop", to: address, sol: 1 });
+          solOut(`1 SOL · ${dropped.signature}`);
+        }
+        if (op === "balance") {
+          const bal = await loop({ action: "solana", op: "balance", address });
+          solOut(`${bal.sol} SOL · ${bal.lamports} lamports`);
+        }
+        return;
+      }
       if (claim) await loop({ action: "claim" });
       if (buy) await loop({ action: "buy", productId: buy.dataset.buy });
       if (down) await loop({ action: "unlist", productId: down.dataset.unlist });
@@ -217,5 +390,12 @@ export function installKilnMarket() {
     if (!a) return;
     setTimeout(() => { void paint(); }, 0);
   });
+  const mo = new MutationObserver(() => {
+    if (!onShelf()) return;
+    const page = pageOf();
+    if (!page || root.parentElement === page) return;
+    void paint();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
   void paint();
 }

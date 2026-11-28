@@ -70,7 +70,7 @@ export function siteMap(origin) {
       go: "POST /api/kiln/loop { action: 'go', path }",
       mcp: root + "/api/mcp",
     },
-    note: "Use kiln_map, then kiln_go. Do not invent a path. data-kiln-go is the control.",
+    note: "Use kiln_map, then kiln_go. Do not invent a path. data-kiln-go is the control. One repo. A division opens a pull request. action divisions. Do not cover the marketplace.",
   };
 }
 

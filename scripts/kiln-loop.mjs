@@ -48,6 +48,8 @@ import {
   takeAsk,
   tickAutopilot,
 } from "./kiln-people.mjs";
+import { divisions } from "./kiln-divisions.mjs";
+import { dropHold, getHold, listHolds, putHold, readMachine, runMachine, serviceCatalog } from "./kiln-services.mjs";
 import { buyProduct, catalog, claimOpening, listProduct, tillView, transferNote, unlistProduct } from "./kiln-market.mjs";
 import { loadWallet, signLedger } from "./kiln-wallet.mjs";
 import { noteChecks, receiptOf, repoBoard } from "./kiln-board.mjs";
@@ -698,6 +700,29 @@ export async function handleLoop(pathname, req) {
       out = setAutopilot({ seat, on });
     }
     if (action === "autopilotTick") out = tickAutopilot({ seat });
+    return json(out.ok ? 200 : 400, out);
+  }
+
+  if (action === "divisions") return json(200, divisions());
+  if (action === "serviceCatalog") return json(200, serviceCatalog());
+  if (action === "hold") {
+    if (!acc) return json(401, { ok: false, error: "sign in" });
+    const op = String(data.op || "list");
+    let out = listHolds({ seat: acc.handle });
+    if (op === "put") out = putHold({ seat: acc.handle, name: data.name, value: data.value });
+    if (op === "get") out = getHold({ seat: acc.handle, name: data.name });
+    if (op === "drop") out = dropHold({ seat: acc.handle, name: data.name });
+    return json(out.ok ? 200 : 400, out);
+  }
+  if (action === "machine") {
+    if (!acc) return json(401, { ok: false, error: "sign in" });
+    const repoId = repoOf(data, acc);
+    const gate = gateWrite(acc, repoId);
+    if (!gate.ok) return json(gate.status, { ok: false, error: gate.error });
+    const op = String(data.op || "read");
+    const out = op === "run"
+      ? runMachine({ seat: acc.handle, repoId, bin: data.bin, argv: data.argv, code: data.code })
+      : readMachine({ seat: acc.handle, repoId });
     return json(out.ok ? 200 : 400, out);
   }
 
