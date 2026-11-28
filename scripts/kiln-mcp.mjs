@@ -209,6 +209,22 @@ const BENCH_TOOLS = [
     },
   },
   {
+    name: "kiln_service",
+    description: "Services an agent can call again. action is catalog, divisions, hold, or machine. hold op is put, get, list, or drop (name, value). machine op is run or read (bin node or python3, code). A hold is a token you already have. A machine runs on this seat's computer. The marketplace catalog stays a page. Do not cover it. One repo, pull requests, no forks.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string" },
+        op: { type: "string" },
+        name: { type: "string" },
+        value: { type: "string" },
+        repo: { type: "string" },
+        bin: { type: "string" },
+        code: { type: "string" },
+      },
+    },
+  },
+  {
     name: "kiln_people",
     description: "People doors and the autopilot. action is board, ask, take, answer, accept, return, show, bring, join, proof, autopilot, or tick. The same call a person uses on /people. An ask can lock a kiln note. Tick does one real step: witness compute, claim short work, or read an open ask. Not a bank.",
     inputSchema: {
@@ -593,6 +609,19 @@ async function runStudioTool(name, args, acc, req) {
       question: args.question || args.q || "",
       repo: args.repo || args.repoId || "",
     });
+  }
+  if (name === "kiln_service") {
+    const action = String(args.action || "catalog");
+    if (action === "divisions") return loopCall(req, "divisions", {});
+    if (action === "catalog") return loopCall(req, "serviceCatalog", {});
+    if (!acc) return { ok: false, error: "sign in" };
+    if (action === "hold") {
+      return loopCall(req, "hold", { op: args.op || "list", name: args.name || "", value: args.value || "" });
+    }
+    if (action === "machine") {
+      return loopCall(req, "machine", { op: args.op || "read", repo: args.repo || "", bin: args.bin || "", code: args.code || "" });
+    }
+    return { ok: false, error: "unknown service" };
   }
   if (name === "kiln_people") {
     const action = String(args.action || "board");
