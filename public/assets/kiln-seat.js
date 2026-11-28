@@ -11,6 +11,7 @@ import { installKilnNav } from "./kiln-nav.js";
 import { installKilnPhone } from "./kiln-phone.js";
 import { installKilnMarket } from "./kiln-market.js";
 import { installKilnPeople } from "./kiln-people.js";
+import { installKilnRail } from "./kiln-rail.js";
 
 (function slimOriginCatalog() {
   if (globalThis.__KILN_SLIM_ORIGIN) return;
@@ -491,6 +492,11 @@ export function installKilnSeat() {
     installKilnPeople();
   } catch {
     /* people layer is best-effort */
+  }
+  try {
+    installKilnRail();
+  } catch {
+    /* the more column is best-effort */
   }
   try {
     installKilnStudio();
