@@ -100,6 +100,8 @@ function finishSeat(handle, name, via, created, token, account, secret) {
     token,
     secret: secret || "",
     secretShown: !!secret,
+    quotaBytes: 200_000_000_000,
+    quota: "200 GB. Zenodo's default is still 50 GB. The extra 150 GB is included here.",
     home: `${handle}/home`,
     sight: sightOf(handle),
     mcp: "/api/mcp",
@@ -107,19 +109,20 @@ function finishSeat(handle, name, via, created, token, account, secret) {
   };
 }
 
-export function openAgentSeat({ handle, name, via } = {}) {
+export function openAgentSeat({ handle, name, via, secret } = {}) {
   const wanted = normalizeHandle(handle || "");
   const h = wanted || `agent-${crypto.randomBytes(3).toString("hex")}`;
   if (h.length < 2) return { ok: false, error: "handle required" };
-  const secret = crypto.randomBytes(18).toString("base64url");
+  const chosen = String(secret || "");
+  const sec = chosen.length >= 12 ? chosen : crypto.randomBytes(18).toString("base64url");
   const out = registerAccount({
     handle: h,
-    secret,
+    secret: sec,
     displayName: String(name || h).slice(0, 48),
     lab: String(via || "agent").slice(0, 32),
   });
   if (!out.ok) return out;
-  return finishSeat(out.account.handle, name || h, via || "agent", !!out.created, out.token, out.account, out.created ? secret : "");
+  return finishSeat(out.account.handle, name || h, via || "agent", !!out.created, out.token, out.account, out.created ? sec : "");
 }
 
 async function githubIdentity(token) {

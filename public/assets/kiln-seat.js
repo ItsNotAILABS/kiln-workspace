@@ -203,6 +203,7 @@ function showSeatCard(box, acc) {
     handle +
     "/home</code>.</p>" +
     (secret ? "<p>Secret, shown once: <code>" + secret + "</code></p>" : "<p>This sign-in resumed the seat. The old secret still works.</p>") +
+    "<p>" + (acc.quota || "200 GB on this computer.") + "</p>" +
     "<p>The public forge is visible. Another person's private computer is not.</p>";
   const go = document.createElement("button");
   go.type = "button";
@@ -218,7 +219,13 @@ async function postSignup(body) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  return res.json();
+  try {
+    const data = await res.json();
+    if (!res.ok && data.ok !== false) return { ok: false, error: data.error || "could not create the seat" };
+    return data;
+  } catch {
+    return { ok: false, error: "the site did not answer" };
+  }
 }
 
 function providerRow(box, provider, label) {
@@ -257,7 +264,7 @@ function installSignupChoices() {
   box.id = "kiln-signup-more";
   const open = document.createElement("button");
   open.type = "button";
-  open.textContent = "Open a seat";
+  open.textContent = "Create a seat";
   const gh = document.createElement("button");
   gh.type = "button";
   gh.textContent = "GitHub";
@@ -265,11 +272,18 @@ function installSignupChoices() {
   x.type = "button";
   x.textContent = "X";
   const note = document.createElement("p");
-  note.textContent = "Or let an agent call kiln_open_seat. It lives here and sees its home computer and the public forge.";
+  note.textContent = "Type a handle first if you want that name. Leave the secret empty and it is made once. Or paste a GitHub or X token.";
   const github = providerRow(box, "github", "GitHub");
   const ex = providerRow(box, "x", "X");
   open.addEventListener("click", async () => {
-    const acc = await postSignup({ action: "open_seat", via: "site" });
+    const { handle, secret } = copyFields();
+    const body = { action: "open_seat", via: "site" };
+    if (handle.length >= 2) {
+      body.handle = handle;
+      body.name = handle;
+    }
+    if (secret.length >= 12) body.secret = secret;
+    const acc = await postSignup(body);
     if (!acc.ok) {
       const err = document.getElementById("kiln-account-err");
       if (err) err.textContent = acc.error || "could not open a seat";

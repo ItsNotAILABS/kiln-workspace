@@ -617,7 +617,7 @@ export async function handleLoop(pathname, req) {
       });
       return json(out.ok ? 200 : 400, out);
     }
-    const out = openAgentSeat({ handle: data.handle, name: data.name || data.displayName, via: data.via || "site" });
+    const out = openAgentSeat({ handle: data.handle, name: data.name || data.displayName, via: data.via || "site", secret: data.secret });
     return json(out.ok ? 200 : 400, out);
   }
 

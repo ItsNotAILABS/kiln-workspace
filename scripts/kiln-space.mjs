@@ -12,6 +12,40 @@ import { spawnSync } from "node:child_process";
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..");
 const COMPUTERS = path.join(ROOT, "computers");
 
+/** Zenodo, read 2026-12-06: 50 GB default, plus 150 GB you can assign, 200 GB on one record. */
+export const FOLDER_QUOTA_BYTES = 200_000_000_000;
+
+export function fitsQuota(used, incoming, cap = FOLDER_QUOTA_BYTES) {
+  return Number(used) + Number(incoming) <= cap;
+}
+
+function bytesOf(dir) {
+  let n = 0;
+  function walk(d, depth) {
+    if (depth > 8) return;
+    let ents = [];
+    try {
+      ents = fs.readdirSync(d, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of ents) {
+      if (e.name === ".git" || e.name === "node_modules" || e.name === ".kiln") continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p, depth + 1);
+      else {
+        try {
+          n += fs.statSync(p).size;
+        } catch {
+          /* gone */
+        }
+      }
+    }
+  }
+  walk(dir, 0);
+  return n;
+}
+
 function safe(id) {
   return String(id || "kiln/kiln")
     .replace(/[^a-zA-Z0-9._/-]+/g, "_")
@@ -369,6 +403,7 @@ export function writeOnTree(treeDir, rel, content, message) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const body = String(content ?? "");
   if (body.length > 800_000) return { ok: false, error: "file too large" };
+  if (!fitsQuota(bytesOf(treeDir), body.length)) return { ok: false, error: "this computer is at its 200 GB" };
   fs.writeFileSync(dest, body);
   gitCfg(treeDir);
   gitRun(treeDir, ["add", "--", relNorm]);
