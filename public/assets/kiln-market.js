@@ -144,6 +144,18 @@ export function installKilnMarket() {
       </div>
       <p class="k-meta" data-sol-out></p>
     </article>
+    <article class="k-card" data-kiln-service="coffer">
+      <div class="k-row"><strong>Coffer</strong><span class="k-price" data-coffer-health>…</span></div>
+      <p class="k-meta" data-coffer-stat>Wallets and vaults. One account on this seat.</p>
+      <label for="kiln-coffer-type">Wallet</label>
+      <input id="kiln-coffer-type" data-coffer-type value="agent" spellcheck="false" />
+      <div class="k-actions">
+        <button type="button" data-coffer="signup">Open account</button>
+        <button type="button" class="k-ghost" data-coffer="wallets">Wallets</button>
+        <button type="button" class="k-ghost" data-coffer="wallet">Create</button>
+      </div>
+      <p class="k-meta" data-coffer-out></p>
+    </article>
     <div class="k-till" data-till>Sign in to claim an opening note.</div>
     <form class="k-row" data-search>
       <input name="q" placeholder="Search title, seller, or file" maxlength="80" />
@@ -237,12 +249,27 @@ export function installKilnMarket() {
     }
   }
 
+  async function paintCoffer() {
+    const health = root.querySelector("[data-coffer-health]");
+    const stat = root.querySelector("[data-coffer-stat]");
+    try {
+      const view = await loop({ action: "coffer", op: "pricing" });
+      const free = view.pricing && view.pricing.freeRequestsPerMonth;
+      if (health) health.textContent = view.ok ? "live" : "down";
+      if (stat) stat.textContent = `${free || 0} requests free · then ${view.pricing && view.pricing.usdcPer1000Requests} USDC / 1000. Charging ${view.pricing && view.pricing.liveCharging ? "on" : "off"}.`;
+    } catch (e) {
+      if (health) health.textContent = "down";
+      if (stat) stat.textContent = e instanceof Error ? e.message : "coffer did not answer";
+    }
+  }
+
   async function paint() {
     const seated = mount();
     root.hidden = !(onShelf() && seated);
     if (root.hidden) return;
     void paintSol();
     void paintCompute();
+    void paintCoffer();
     const q = new FormData(root.querySelector("[data-search]")).get("q") || "";
     let products = [];
     try {
@@ -314,11 +341,28 @@ export function installKilnMarket() {
     const buy = ev.target.closest("[data-buy]");
     const down = ev.target.closest("[data-unlist]");
     const sol = ev.target.closest("[data-sol]");
+    const coffer = ev.target.closest("[data-coffer]");
     const hold = ev.target.closest("[data-hold]");
     const vm = ev.target.closest("[data-vm]");
-    if (!claim && !buy && !down && !sol && !hold && !vm) return;
+    if (!claim && !buy && !down && !sol && !coffer && !hold && !vm) return;
     setErr("");
     try {
+      if (coffer) {
+        const out = root.querySelector("[data-coffer-out]");
+        const type = root.querySelector("[data-coffer-type]");
+        const op = coffer.dataset.coffer || "wallets";
+        const body = { action: "coffer", op, secret: state.secret || "" };
+        if (op === "wallet") body.type = type ? type.value : "agent";
+        const made = await loop(body);
+        if (out) {
+          if (made.api_key) out.textContent = `Account ${made.account_id}. Key shown once: ${made.api_key}`;
+          else if (made.account_id && made.already) out.textContent = `Already open. ${made.account_id}`;
+          else if (made.data && Array.isArray(made.data.wallets)) out.textContent = `${made.data.wallets.length} wallets`;
+          else if (made.data && made.data.id) out.textContent = `${made.data.type || "wallet"} ${made.data.address || made.data.id}`;
+          else out.textContent = made.error || "Coffer answered.";
+        }
+        return;
+      }
       if (hold) {
         const name = root.querySelector("[data-hold-name]");
         const value = root.querySelector("[data-hold-value]");

@@ -23,6 +23,7 @@ export const SERVICE_LIST = [
   { id: "compute", action: "compute", for: "Short work on the kiln's cores. Long work waits for a second seat." },
   { id: "solana", action: "solana", for: "Local cluster. JSON-RPC at /api/kiln/loop/solana. Not mainnet." },
   { id: "people", action: "people", for: "Ask, show, bring, proof, autopilot." },
+  { id: "coffer", action: "coffer", for: "Wallets and vaults on coffer.pocketnova.app. One account per seat. The API key is sealed here." },
 ];
 
 function fail(error) {
