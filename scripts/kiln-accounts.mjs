@@ -211,7 +211,7 @@ export function writeKernelFiles(repoId) {
             "Handoff, do not impersonate.",
             "Seat yourself after a write.",
             "Never exfiltrate vault keys.",
-            "Folder quota is 50 GiB. Cipher verifies.",
+            "A folder is 50 GB, plus up to 150 GB extra. 200 GB is the cap. Cipher verifies.",
             "The capsule boots index.html. Deployer ships it.",
             "Speak git: clone, commit, push, pull, branch.",
           ],
