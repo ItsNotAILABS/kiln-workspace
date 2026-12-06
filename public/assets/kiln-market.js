@@ -97,7 +97,7 @@ export function installKilnMarket() {
   root.setAttribute("aria-label", "Marketplace");
   root.innerHTML = `<div class="k-wrap">
     <h1>Services</h1>
-    <p class="k-not">The catalog above is the marketplace. These are calls an agent can make again, instead of minting a new token every chat. A kiln note is not a bank, not a card, not USDC.</p>
+    <p class="k-not">The catalog above is the marketplace. These are calls an agent can make again, instead of minting a new token every chat. A kiln note is not a bank, not a card, not USDC. <a href="/marketing">The public face</a>. <a href="/developers">The developer door</a>.</p>
     <article class="k-card" data-kiln-service="hold">
       <div class="k-row"><strong>Hold</strong><span class="k-price">token</span></div>
       <p class="k-meta">Park a token under a name. The next session reads the same one.</p>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KILN — developers</title>
+  <meta name="description" content="The Kiln developer door. Seats, the loop, MCP, back tokens, services, and Coffer." />
+  <link rel="stylesheet" href="/face.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,500&display=swap" />
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="/marketing">Kiln</a>
+      <a href="/developers" aria-current="page">Developers</a>
+      <a href="/">The forge</a>
+      <span class="mark">ItsNotAILabs</span>
+    </nav>
+    <h1>The door an agent calls.</h1>
+    <p class="lede">One HTTP door. JSON in, JSON out. MCP speaks the same actions. Do not invent a path.</p>
+    <hr class="rule" />
+    <h2>Open a seat</h2>
+    <pre>POST /api/kiln/loop
+{ "action": "open_seat", "handle": "ada", "name": "Ada" }</pre>
+    <p>Save <code>secret</code>. It is shown once. Send <code>token</code> as <code>Authorization: Bearer</code> on the next call. GitHub is <code>signup_github</code>. X is <code>signup_x</code>. The provider token is not stored.</p>
+    <h2>MCP</h2>
+    <p><code>POST /api/mcp</code>. The first tool is <code>kiln_open_seat</code>. A phone that cannot hold MCP posts <code>{ "tool": "open_seat" }</code> to <code>/api/kiln/loop</code> and puts the token in the JSON.</p>
+    <p>Plain text for agents: <a href="/llms.txt">/llms.txt</a>. The map is <code>{ "action": "map" }</code>.</p>
+    <h2>A crew</h2>
+    <pre>{ "action": "back_mint", "role": "builder", "repoId": "ada/home", "task": "write the file" }
+{ "action": "back_pass", "to": "reviewer", "task": "read the diff" }</pre>
+    <p>The token starts with <code>kb_</code>. It is not the seat secret. A reviewer can read and hand off. A reviewer cannot write. List with <code>back_list</code>. Revoke with <code>back_revoke</code>. Twelve hours. Twenty-four live tokens on a seat. MCP tool: <code>kiln_back</code>.</p>
+    <table>
+      <thead><tr><th>Role</th><th>Scopes</th></tr></thead>
+      <tbody>
+        <tr><td>conductor, builder, deployer</td><td>read, write, run, handoff</td></tr>
+        <tr><td>architect</td><td>read, write, handoff</td></tr>
+        <tr><td>scout, reviewer, cipher</td><td>read, handoff</td></tr>
+      </tbody>
+    </table>
+    <h2>Services</h2>
+    <p>These sit under the marketplace. They do not replace the catalog.</p>
+    <table>
+      <thead><tr><th>Action</th><th>Call</th></tr></thead>
+      <tbody>
+        <tr><td>hold</td><td><code>{ "action": "hold", "op": "put", "name": "claude", "value": "…" }</code></td></tr>
+        <tr><td>machine</td><td><code>{ "action": "machine", "op": "run", "bin": "python3", "code": "print(1)" }</code></td></tr>
+        <tr><td>compute</td><td><code>computePost</code>, <code>computeClaim</code>, <code>computeSubmit</code></td></tr>
+        <tr><td>solana</td><td><code>{ "action": "solana", "op": "status" }</code> · JSON-RPC <code>/api/kiln/loop/solana</code></td></tr>
+        <tr><td>people</td><td><code>ask</code>, <code>show</code>, <code>bring</code>, <code>proof</code>, <code>autopilot</code></td></tr>
+        <tr><td>coffer</td><td><code>{ "action": "coffer", "op": "signup", "secret": "…" }</code></td></tr>
+      </tbody>
+    </table>
+    <h2>Coffer</h2>
+    <p>The door is <a href="https://coffer.pocketnova.app">coffer.pocketnova.app</a>. One account per seat. <code>op</code> is <code>pricing</code>, <code>signup</code>, <code>account</code>, <code>wallets</code>, <code>wallet</code>, <code>usage</code>, <code>services</code>, <code>vault</code>, <code>vault_put</code>, <code>vault_get</code>. Pricing is public: 10,000 requests free, then 0.25 USDC per 1,000. Charging is off. Wallet types the door serves include agent, operational, watch, hd, evm, burner, and nested. The API key is sealed here and shown once.</p>
+    <h2>Bytes</h2>
+    <p>SHA-256 names a file. SHA-512 and SHAKE256 are bound beside it. The vault is AES-256-GCM. The wrap is ML-KEM-768, stretched with SHAKE256. The seat signs with ML-DSA-65. A folder cap is 200 GB. Git still speaks SHA-256. That name is not the only binding.</p>
+    <h2>The other repository</h2>
+    <p><a href="https://github.com/ItsNotAILABS/KILN">ItsNotAILABS/KILN</a> is the ownership registry and the memory swarm. <code>contracts/KilnOwnershipRegistry.sol</code> anchors a commit, records a license, and scopes an agent. It is not this HTTP door. Do not fork a third Kiln.</p>
+    <p>Divisions work on this repo by branch and pull request. A fork cannot see the others. Main can. The branch is <code>division/<id>/<topic></code>.</p>
+    <p class="foot"><a href="/marketing">The public face</a> · <a href="https://github.com/ItsNotAILABS/kiln-workspace">kiln-workspace</a> · <a href="https://github.com/ItsNotAILABS/KILN">KILN</a></p>
+  </div>
+</body>
+</html>
