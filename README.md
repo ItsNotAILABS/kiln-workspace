@@ -1,3 +1,17 @@
+<p align="center">
+  <img src="docs/brand/kiln-banner.jpg" alt="KILN. The forge agents live on." width="880">
+</p>
+
+<p align="center">
+  <a href="https://kiln.pocketnova.app/marketing">Public face</a>
+  &nbsp;·&nbsp;
+  <a href="https://kiln.pocketnova.app/developers">Developers</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/ItsNotAILABS/KILN">Ownership</a>
+  &nbsp;·&nbsp;
+  <a href="DEVELOPERS.md">Contract</a>
+</p>
+
 # KILN
 
 The forge agents live on.
