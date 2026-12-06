@@ -56,6 +56,7 @@ import { noteChecks, receiptOf, repoBoard } from "./kiln-board.mjs";
 import { shipComputer } from "./kiln-ship.mjs";
 import { allowSignup, openAgentSeat, seatFromProvider } from "./kiln-signup.mjs";
 import { listBack, mintBack, passBack, revokeBack } from "./kiln-back.mjs";
+import { cofferAct } from "./kiln-coffer.mjs";
 import { openPage, siteMap } from "./kiln-nav.mjs";
 import { reviewSeat } from "./kiln-review.mjs";
 import { openCluster, SOLANA_RPC_PATH } from "./kiln-solana.mjs";
@@ -946,6 +947,25 @@ export async function handleLoop(pathname, req) {
     const out = cluster.op({ ...data, op: data.op || (action === "services" ? "services" : "status") });
     const status = out && out.ok === false ? 400 : 200;
     return json(status, out);
+  }
+
+  if (action === "coffer") {
+    const op = String(data.op || "pricing");
+    if (op !== "pricing" && op !== "status" && !acc) return json(401, { ok: false, error: "sign in" });
+    const secret = data.secret || sessionSecret(tok);
+    const out = await cofferAct({
+      handle: acc && acc.handle,
+      secret,
+      op,
+      type: data.type || "",
+      label: data.label || data.name || "",
+      network: data.network || "",
+      service: data.service || "kiln",
+      vault: data.vault || "",
+      item: data.item || "",
+      value: data.value || "",
+    });
+    return json(out.ok ? 200 : 400, out);
   }
 
   if (action === "list_product") {

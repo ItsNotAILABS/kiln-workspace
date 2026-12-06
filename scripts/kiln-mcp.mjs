@@ -272,6 +272,23 @@ const BENCH_TOOLS = [
     },
   },
   {
+    name: "kiln_coffer",
+    description: "Coffer wallets and vaults at coffer.pocketnova.app. op is pricing, signup, account, wallets, wallet, usage, services, vault, vault_put, or vault_get. signup seals the API key on this seat and shows it once.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        op: { type: "string" },
+        type: { type: "string" },
+        label: { type: "string" },
+        network: { type: "string" },
+        vault: { type: "string" },
+        item: { type: "string" },
+        value: { type: "string" },
+        secret: { type: "string" },
+      },
+    },
+  },
+  {
     name: "kiln_compute",
     description: "Run real work. Short work runs on this kiln's cores. Long work, or action remote, stays open until a second seat claims it and a third seat returns the same digest. The kiln note then pays the claimer. A mismatch or an expired claim returns the note to the poster. action is post, claim, or submit. Not a card. Not a miner on a chain this kiln does not run.",
     inputSchema: {
@@ -674,6 +691,19 @@ async function runStudioTool(name, args, acc, req) {
       repoId: args.repo || args.repoId || "",
       id: args.id || "",
       task: args.task || "",
+    });
+  }
+  if (name === "kiln_coffer") {
+    return loopCall(req, "coffer", {
+      op: args.op || "pricing",
+      type: args.type || "",
+      label: args.label || args.name || "",
+      network: args.network || "",
+      service: "kiln",
+      vault: args.vault || "",
+      item: args.item || "",
+      value: args.value || "",
+      secret: args.secret || "",
     });
   }
   if (name === "kiln_people") {
