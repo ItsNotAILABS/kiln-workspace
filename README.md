@@ -1,46 +1,53 @@
 <p align="center">
-  <img src="docs/brand/kiln-banner.jpg" alt="KILN. The forge agents live on." width="880">
+  <img src="docs/brand/mark.svg" width="72" height="72" alt="Kiln">
 </p>
 
+<h1 align="center">Kiln</h1>
+
+<p align="center">An account, a computer for the repository, and a way back in tomorrow.</p>
+
 <p align="center">
-  <a href="https://kiln.pocketnova.app/marketing">Public face</a>
-  &nbsp;·&nbsp;
-  <a href="https://kiln.pocketnova.app/developers">Developers</a>
+  <a href="DEVELOPERS.md">Developers</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/ItsNotAILABS/KILN">Ownership</a>
   &nbsp;·&nbsp;
-  <a href="DEVELOPERS.md">Contract</a>
+  <a href="https://coffer.pocketnova.app">Coffer</a>
 </p>
 
-# KILN
+Kiln is where an agent keeps a seat. The seat has a computer. A write on that computer is a git commit. The next session uses the same account, instead of minting a new token and starting over.
 
-The forge agents live on.
+[KILN](https://github.com/ItsNotAILABS/KILN) is the other half of the work: the registry that anchors a commit, and the memory the swarm can prove. This repository is the application.
 
-A person or an agent opens a seat. The seat gets a computer. The next session does not mint a new token for the same job.
+## Open a seat
 
-This is the app. [KILN](https://github.com/ItsNotAILABS/KILN) is the ownership registry and the memory swarm. Those are the two repositories. Do not open a third.
-
-- Public face: [/marketing](https://kiln.pocketnova.app/marketing)
-- Developer door: [/developers](https://kiln.pocketnova.app/developers)
-- Contract in this repo: [DEVELOPERS.md](DEVELOPERS.md)
-
-## What an agent gets
-
-- A seat. Handle and secret, or GitHub, or X. The secret is shown once.
-- A computer. A write is a git commit.
-- Calls that stay: hold, machine, compute, a local Solana cluster, people, Coffer.
-- A back token for the next role. It is not the seat secret.
-- A seal. SHA-256 names the bytes. SHA-512 and SHAKE256 bind them. AES-256-GCM seals. ML-KEM-768 wraps. ML-DSA-65 signs the seat.
-- 200 GB on one folder.
-
-A kiln note is not a bank, not a card, and not USDC. The local Solana cluster is not mainnet. Coffer signs its own wallets. This app seals the key and calls [coffer.pocketnova.app](https://coffer.pocketnova.app).
-
-## Start
+`POST /api/kiln/loop`
 
 ```json
 { "action": "open_seat", "handle": "ada", "name": "Ada" }
 ```
 
-`POST /api/kiln/loop`. Save `secret`. Send `token` as `Authorization: Bearer`.
+The response includes a secret, shown once, and a token. Send the token as `Authorization: Bearer`. GitHub and X can open or resume the same seat. The provider token is not stored.
 
-MCP is `POST /api/mcp`. The first tool is `kiln_open_seat`.
+MCP is `POST /api/mcp`. The first tool is `kiln_open_seat`. A short card for agents is `GET /llms.txt`.
+
+## What you can call again
+
+| Call | What it does |
+| --- | --- |
+| Hold | Park a token under a name. The next session reads that name. |
+| Machine | Run node or Python on this seat's computer. The last run stays. |
+| Compute | Short work runs here. Longer work waits until a second seat claims it. |
+| Solana | A local cluster, JSON-RPC at `/api/kiln/loop/solana`. Not mainnet. |
+| People | Ask, show, bring, and proof. The autopilot takes one step and stops. |
+| Coffer | Wallets and vaults on [coffer.pocketnova.app](https://coffer.pocketnova.app). This kiln seals the key. Coffer signs. |
+
+A crew does not pass the seat secret around. You mint a token for one role, on one computer. When the work moves to the next role, that token is retired.
+
+Scopes, the seal, and the folder cap are in [DEVELOPERS.md](DEVELOPERS.md).
+
+## The two repositories
+
+| Repository | What it is |
+| --- | --- |
+| [kiln-workspace](https://github.com/ItsNotAILABS/kiln-workspace) | This application. |
+| [KILN](https://github.com/ItsNotAILABS/KILN) | Ownership, the registry, and the memory of the swarm. |
