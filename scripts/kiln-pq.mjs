@@ -97,10 +97,27 @@ export function verifyBytes(sigB64, msg, pubB64) {
   }
 }
 
+function wrapKeyMaterial(sharedSecret, version) {
+  const ss = Buffer.from(sharedSecret);
+  if (version === 1) return crypto.createHash("sha256").update("kiln-kem-wrap:").update(ss).digest();
+  return crypto.createHash("shake256", { outputLength: 32 }).update("kiln-kem-wrap:v2:").update(ss).digest();
+}
+
+function openWrap(key, blob) {
+  const buf = Buffer.from(String(blob || ""), "base64");
+  if (buf.length < 29) return null;
+  const iv = buf.subarray(0, 12);
+  const tag = buf.subarray(12, 28);
+  const enc = buf.subarray(28);
+  const d = crypto.createDecipheriv("aes-256-gcm", key, iv);
+  d.setAuthTag(tag);
+  return Buffer.concat([d.update(enc), d.final()]);
+}
+
 export function wrapKey(kemPublicB64, plaintext) {
   const pub = fromB64(kemPublicB64);
   const { cipherText, sharedSecret } = ml_kem768.encapsulate(pub);
-  const key = crypto.createHash("sha256").update("kiln-kem-wrap:").update(Buffer.from(sharedSecret)).digest();
+  const key = wrapKeyMaterial(sharedSecret, 2);
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv("aes-256-gcm", key, iv);
   const enc = Buffer.concat([c.update(Buffer.from(plaintext)), c.final()]);
@@ -108,6 +125,7 @@ export function wrapKey(kemPublicB64, plaintext) {
   return {
     ok: true,
     alg: PQ.kem,
+    kdf: "SHAKE256",
     cipherText: b64(cipherText),
     blob: Buffer.concat([iv, tag, enc]).toString("base64"),
   };
@@ -117,15 +135,20 @@ export function unwrapKey(secret, packed) {
   const { kem } = keypairFromSecret(secret);
   try {
     const ss = ml_kem768.decapsulate(fromB64(packed.cipherText), kem.secretKey);
-    const key = crypto.createHash("sha256").update("kiln-kem-wrap:").update(Buffer.from(ss)).digest();
-    const buf = Buffer.from(String(packed.blob || ""), "base64");
-    if (buf.length < 29) return { ok: false, error: "truncated wrap" };
-    const iv = buf.subarray(0, 12);
-    const tag = buf.subarray(12, 28);
-    const enc = buf.subarray(28);
-    const d = crypto.createDecipheriv("aes-256-gcm", key, iv);
-    d.setAuthTag(tag);
-    const plain = Buffer.concat([d.update(enc), d.final()]);
+    let plain = null;
+    try {
+      plain = openWrap(wrapKeyMaterial(ss, 2), packed.blob);
+    } catch {
+      plain = null;
+    }
+    if (!plain) {
+      try {
+        plain = openWrap(wrapKeyMaterial(ss, 1), packed.blob);
+      } catch {
+        plain = null;
+      }
+    }
+    if (!plain) return { ok: false, error: "kem open failed" };
     return { ok: true, plaintext: plain };
   } catch {
     return { ok: false, error: "kem open failed" };
