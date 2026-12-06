@@ -57,6 +57,7 @@ import { shipComputer } from "./kiln-ship.mjs";
 import { allowSignup, openAgentSeat, seatFromProvider } from "./kiln-signup.mjs";
 import { openPage, siteMap } from "./kiln-nav.mjs";
 import { reviewSeat } from "./kiln-review.mjs";
+import { openCluster, SOLANA_RPC_PATH } from "./kiln-solana.mjs";
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..");
 const QUEUE = path.join(ROOT, "data", "backend", "loop-queue.json");
@@ -585,8 +586,22 @@ function listPulls(repoId) {
   return out.slice(0, 24);
 }
 
+function solanaHttp(req) {
+  const cluster = openCluster();
+  if (req.method === "GET") return json(200, cluster.services());
+  let body = null;
+  try {
+    body = JSON.parse(req.bodyText || "null");
+  } catch {
+    return json(400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } });
+  }
+  if (Array.isArray(body) || (body && typeof body === "object" && body.jsonrpc)) return json(200, cluster.rpc(body));
+  return json(200, cluster.op(body && typeof body === "object" ? body : {}));
+}
+
 export async function handleLoop(pathname, req) {
   if (!(pathname === "/api/kiln/loop" || pathname.startsWith("/api/kiln/loop/"))) return null;
+  if (pathname === SOLANA_RPC_PATH || pathname.startsWith(`${SOLANA_RPC_PATH}/`)) return solanaHttp(req);
   const data = { ...(req.query || {}), ...parseBody(req) };
   const action = String(data.action || data.tool || req.query?.action || req.query?.tool || (req.method === "GET" ? "phone" : "queue"));
   const { acc, tok } = accOf(req);
@@ -889,6 +904,14 @@ export async function handleLoop(pathname, req) {
 
   if (action === "products") {
     return json(200, catalog({ seller: data.seller || "", q: data.q || data.query || "" }));
+  }
+
+  if (action === "solana" || action === "services") {
+    const cluster = openCluster();
+    if (action === "services" && !data.op) return json(200, cluster.services());
+    const out = cluster.op({ ...data, op: data.op || (action === "services" ? "services" : "status") });
+    const status = out && out.ok === false ? 400 : 200;
+    return json(status, out);
   }
 
   if (action === "list_product") {

@@ -8,6 +8,7 @@ import { repoBoard } from "./kiln-board.mjs";
 import { boardGpu } from "./kiln-gpu.mjs";
 import { tillView } from "./kiln-market.mjs";
 import { peopleBoard } from "./kiln-people.mjs";
+import { SOLANA_RPC_PATH, solanaServices } from "./kiln-solana.mjs";
 import { listSpace } from "./kiln-space.mjs";
 import { sitComputer } from "./kiln-sit.mjs";
 
@@ -29,7 +30,7 @@ const PAGES = [
   { id: "mcp", path: "/mcp", title: "MCP", needsSeat: false, does: "How a model connects." },
   { id: "gpu", path: "/gpu", title: "GPU", needsSeat: false, does: "The compute plane. Offer, claim, receipt." },
   { id: "wallet", path: "/wallet", title: "Wallet", needsSeat: true, does: "Kiln-note till. Not a card." },
-  { id: "marketplace", path: "/marketplace", title: "Marketplace", needsSeat: false, does: "Files other seats are selling." },
+  { id: "marketplace", path: "/marketplace", title: "Marketplace", needsSeat: false, does: "Files other seats are selling, and the local Solana validator." },
   { id: "people", path: "/people", title: "People", needsSeat: false, does: "Ask a person or an agent. Show what you do. Bring someone. Read the proof. Turn on the autopilot." },
   { id: "account", path: "/account", title: "Account", needsSeat: true, does: "This seat." },
   { id: "new", path: "/new", title: "New computer", needsSeat: true, does: "Open another computer on this seat." },
@@ -68,6 +69,7 @@ export function siteMap(origin) {
     api: {
       map: "GET /api/kiln/loop?action=map",
       go: "POST /api/kiln/loop { action: 'go', path }",
+      solana: root + SOLANA_RPC_PATH,
       mcp: root + "/api/mcp",
     },
     note: "Use kiln_map, then kiln_go. Do not invent a path. data-kiln-go is the control. One repo. A division opens a pull request. action divisions. Do not cover the marketplace.",
@@ -144,7 +146,7 @@ export function openPage({ path, origin, handle } = {}) {
   } else if (found.page.id === "people") {
     data = peopleBoard();
   } else if (found.page.id === "wallet" || found.page.id === "marketplace") {
-    data = found.page.id === "wallet" ? { till: tillView(handle) } : { sell: "POST /api/kiln/loop { action: 'products' }" };
+    data = found.page.id === "wallet" ? { till: tillView(handle) } : { sell: "POST /api/kiln/loop { action: 'products' }", services: solanaServices().services };
   } else if (found.repoId) {
     const owner = found.repoId.split("/")[0];
     const mine = signedIn && owner === handle;
