@@ -138,6 +138,21 @@ const BENCH_TOOLS = [
     inputSchema: { type: "object", properties: { claim: { type: "boolean" } } },
   },
   {
+    name: "kiln_solana",
+    description: "The marketplace Solana validator. A local cluster, not mainnet and not BPF. op is status, keypair, airdrop, balance, or transfer. JSON-RPC is /api/kiln/loop/solana. Test lamports, not KILN notes. Airdrop is at most 10 SOL. Transfer needs the secret from keypair.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        op: { type: "string", description: "status, keypair, airdrop, balance, or transfer" },
+        address: { type: "string" },
+        to: { type: "string" },
+        lamports: { type: "integer" },
+        sol: { type: "number" },
+        secret: { type: "string", description: "Base58 secret from keypair. Local cluster only." },
+      },
+    },
+  },
+  {
     name: "kiln_products",
     description: "List files other seats are selling for Kiln notes. A listing is a real file, not a promise.",
     inputSchema: { type: "object", properties: { seller: { type: "string" } } },
@@ -608,6 +623,16 @@ async function runStudioTool(name, args, acc, req) {
       path: args.path || args.url || "",
       question: args.question || args.q || "",
       repo: args.repo || args.repoId || "",
+    });
+  }
+  if (name === "kiln_solana") {
+    return loopCall(req, "solana", {
+      op: args.op || "status",
+      to: args.to || args.address || "",
+      address: args.address || args.to || "",
+      lamports: args.lamports,
+      sol: args.sol,
+      secret: args.secret || "",
     });
   }
   if (name === "kiln_service") {
