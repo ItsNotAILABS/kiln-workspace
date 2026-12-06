@@ -119,7 +119,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 placeholder="Search or jump to…"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                onFocus={() => setPalette(true)}
               />
               <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-subtle sm:inline">
                 ⌘K
