@@ -652,6 +652,11 @@ Claude on a phone: add a custom connector at ${card.mcp}. First tool is kiln_ope
 Muse on a phone: same POST if you cannot edit ${card.clients.muse.file}.
 Desktop Claude: ${card.clients.claude.command}
 
+## Faces
+Public: ${origin}/marketing
+Developers: ${origin}/developers
+The developer page is the contract. Do not invent a path past it.
+
 ## Start
 ${card.ingest}
 ${card.mcp}

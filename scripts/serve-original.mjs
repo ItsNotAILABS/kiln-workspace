@@ -2079,6 +2079,8 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/") pathname = "/index.html";
+  if (pathname === "/marketing" || pathname === "/marketing/") pathname = "/marketing/index.html";
+  if (pathname === "/developers" || pathname === "/developers/") pathname = "/developers/index.html";
   if (pathname === "/freeze" || pathname === "/freeze/") pathname = "/freeze/index.html";
   const rel = pathname.replace(/^\/+/, "");
   const file = path.join(PUB, rel);
