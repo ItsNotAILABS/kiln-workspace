@@ -12,6 +12,7 @@ import { seatOrchestrator } from "./kiln-orchestrator.mjs";
 import { bootSpace, spaceHome } from "./kiln-space.mjs";
 import { listBadges, getPassport } from "./kiln-badge.mjs";
 import { seatWallet, publicWallet, loadWallet } from "./kiln-wallet.mjs";
+import { resolveBack } from "./kiln-back.mjs";
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(ROOT, "data", "accounts");
@@ -466,7 +467,14 @@ export function openSession(handle) {
 export function sessionAccount(token) {
   if (!token) return null;
   const found = lookupSession(token);
-  if (!found.row || found.row.exp < Date.now()) return null;
+  if (!found.row || found.row.exp < Date.now()) {
+    const back = resolveBack(token);
+    if (!back) return null;
+    const acc = publicAccount(readJson(accountFile(back.handle), null));
+    if (!acc) return null;
+    acc.back = { id: back.id, role: back.role, name: back.name, scopes: back.scopes, repoId: back.repoId, task: back.task };
+    return acc;
+  }
   if (!found.hashed && found.key === token) {
     found.map[tokenKey(token)] = { ...found.row, v: 2 };
     delete found.map[token];

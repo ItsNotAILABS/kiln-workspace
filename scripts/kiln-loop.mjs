@@ -55,6 +55,7 @@ import { loadWallet, signLedger } from "./kiln-wallet.mjs";
 import { noteChecks, receiptOf, repoBoard } from "./kiln-board.mjs";
 import { shipComputer } from "./kiln-ship.mjs";
 import { allowSignup, openAgentSeat, seatFromProvider } from "./kiln-signup.mjs";
+import { listBack, mintBack, passBack, revokeBack } from "./kiln-back.mjs";
 import { openPage, siteMap } from "./kiln-nav.mjs";
 import { reviewSeat } from "./kiln-review.mjs";
 import { openCluster, SOLANA_RPC_PATH } from "./kiln-solana.mjs";
@@ -136,6 +137,10 @@ function gateWrite(acc, repoId) {
   if (owner === "kiln") return { ok: false, status: 403, error: "kiln origin is sealed" };
   if (!ownsRepo(acc.handle, repoId) && acc.handle !== owner) {
     return { ok: false, status: 403, error: "not your computer" };
+  }
+  if (acc.back) {
+    if (acc.back.repoId && acc.back.repoId !== repoId) return { ok: false, status: 403, error: "this token is for another computer" };
+    if (!acc.back.scopes.includes("write")) return { ok: false, status: 403, error: "this token cannot write" };
   }
   return { ok: true };
 }
@@ -619,6 +624,35 @@ export async function handleLoop(pathname, req) {
     }
     const out = openAgentSeat({ handle: data.handle, name: data.name || data.displayName, via: data.via || "site", secret: data.secret });
     return json(out.ok ? 200 : 400, out);
+  }
+
+  if (action === "back" || action === "back_mint" || action === "back_list" || action === "back_revoke" || action === "back_pass") {
+    if (!acc) return json(401, { ok: false, error: "sign in" });
+    const op = action === "back" ? String(data.op || "mint") : action.replace("back_", "");
+    if (op === "list") return json(200, listBack(acc.handle));
+    if (op === "revoke") return json(200, revokeBack(acc.handle, data.id || ""));
+    const handoff = !acc.back || acc.back.scopes.includes("handoff");
+    if (!handoff) return json(403, { ok: false, error: "this token cannot hand off" });
+    if (op === "pass") {
+      const moved = passBack({
+        handle: acc.handle,
+        fromToken: tok,
+        to: data.to || data.role || "builder",
+        repoId: data.repoId || data.repo || acc.back?.repoId || `${acc.handle}/home`,
+        task: data.task || data.text || "",
+        name: data.name || "",
+      });
+      return json(moved.ok ? 200 : 400, moved);
+    }
+    const minted = mintBack({
+      handle: acc.handle,
+      role: data.role || "builder",
+      name: data.name || "",
+      repoId: data.repoId || data.repo || `${acc.handle}/home`,
+      from: acc.back?.role || acc.handle,
+      task: data.task || data.text || "",
+    });
+    return json(minted.ok ? 200 : 400, minted);
   }
 
   if (action === "map") return json(200, siteMap(origin));

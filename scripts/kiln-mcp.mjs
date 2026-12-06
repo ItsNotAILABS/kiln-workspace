@@ -256,6 +256,22 @@ const BENCH_TOOLS = [
     },
   },
   {
+    name: "kiln_back",
+    description: "Mint a back token for one role in a crew. action is mint, list, revoke, or pass. The token is shown once. It is not the seat secret. pass retires the token you sent and returns the next role's token.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string" },
+        role: { type: "string" },
+        to: { type: "string" },
+        name: { type: "string" },
+        repo: { type: "string" },
+        id: { type: "string" },
+        task: { type: "string" },
+      },
+    },
+  },
+  {
     name: "kiln_compute",
     description: "Run real work. Short work runs on this kiln's cores. Long work, or action remote, stays open until a second seat claims it and a third seat returns the same digest. The kiln note then pays the claimer. A mismatch or an expired claim returns the note to the poster. action is post, claim, or submit. Not a card. Not a miner on a chain this kiln does not run.",
     inputSchema: {
@@ -647,6 +663,18 @@ async function runStudioTool(name, args, acc, req) {
       return loopCall(req, "machine", { op: args.op || "read", repo: args.repo || "", bin: args.bin || "", code: args.code || "" });
     }
     return { ok: false, error: "unknown service" };
+  }
+  if (name === "kiln_back") {
+    const action = String(args.action || "mint");
+    const map = { mint: "back_mint", list: "back_list", revoke: "back_revoke", pass: "back_pass" };
+    return loopCall(req, map[action] || "back_mint", {
+      role: args.role || "",
+      to: args.to || args.role || "",
+      name: args.name || "",
+      repoId: args.repo || args.repoId || "",
+      id: args.id || "",
+      task: args.task || "",
+    });
   }
   if (name === "kiln_people") {
     const action = String(args.action || "board");

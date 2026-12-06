@@ -16,6 +16,7 @@ import { hardenRepo, resolveInside, runJailed, noteEvent } from "./kiln-security
 import { runRebel } from "./kiln-rebel.mjs";
 import { receiptOf } from "./kiln-board.mjs";
 import { shipComputer } from "./kiln-ship.mjs";
+import { mintBack } from "./kiln-back.mjs";
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..");
 const COMPUTERS = path.join(ROOT, "computers");
@@ -840,7 +841,17 @@ export async function runIngestTool(name, args = {}, ctx = {}) {
       to,
       outside: false,
     });
-    return { ok: true, repoId: id, crew, mutated: true };
+    const back = viewer
+      ? mintBack({
+          handle: viewer,
+          role: args.role || "builder",
+          name: args.name || to,
+          repoId: id,
+          from: args.from || viewer,
+          task: args.task || args.message || args.text || "",
+        })
+      : null;
+    return { ok: true, repoId: id, crew, mutated: true, back };
   }
   if (name === "kiln_spawn_agent" || name === "kiln_spawn_subagent") {
     const { id } = splitRepo(repo);
