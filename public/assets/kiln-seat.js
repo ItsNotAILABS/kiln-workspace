@@ -447,6 +447,7 @@ video[data-kiln-defer="1"]:not([src]){position:relative}`;
   }
   function deferVideos() {
     document.querySelectorAll("video").forEach((v) => {
+      if (v.dataset.kilnStripped === "1") return;
       v.preload = "none";
       v.autoplay = false;
       v.muted = true;
@@ -468,19 +469,23 @@ video[data-kiln-defer="1"]:not([src]){position:relative}`;
         v.addEventListener("pointerdown", arm, { capture: true });
       }
       stripSrc(v);
+      v.dataset.kilnStripped = "1";
     });
   }
+  let busy = false;
   const tick = () => {
+    if (busy) return;
+    busy = true;
     try {
       lazyImgs();
       deferVideos();
     } catch {
       /* keep the page moving */
+    } finally {
+      busy = false;
     }
   };
   tick();
-  const mo = new MutationObserver(tick);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
 }
 
 function paintLettering(root) {
@@ -573,8 +578,13 @@ export function installKilnSeat() {
     }
   };
   boot();
-  const mo = new MutationObserver(() => boot());
-  mo.observe(document.documentElement, { childList: true, subtree: true });
+  let tries = 0;
+  const wait = window.setInterval(() => {
+    tries += 1;
+    boot();
+    const ready = document.getElementById("kiln-account-sheet")?.dataset.kilnSeat === "1" || tries > 20;
+    if (ready) window.clearInterval(wait);
+  }, 300);
   document.addEventListener("click", goLoginFromSignIn, true);
   window.addEventListener("popstate", hideSheetOnLogin);
 }
