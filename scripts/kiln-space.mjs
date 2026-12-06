@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
 import { spawnSync } from "node:child_process";
+import { commitBytes } from "./kiln-commit.mjs";
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..");
 const COMPUTERS = path.join(ROOT, "computers");
@@ -409,7 +410,8 @@ export function writeOnTree(treeDir, rel, content, message) {
   gitRun(treeDir, ["add", "--", relNorm]);
   const msg = String(message || `job: ${relNorm}`).slice(0, 72);
   gitRun(treeDir, ["-c", "commit.gpgsign=false", "commit", "-m", msg, "--allow-empty"]);
-  return { ok: true, path: relNorm, commit: gitRev(treeDir), bytes: body.length };
+  const id = commitBytes(body);
+  return { ok: true, path: relNorm, commit: gitRev(treeDir), bytes: body.length, sha256: id.sha256, sha512: id.sha512, shake256: id.shake256 };
 }
 
 export function gitDiff({ repoId, jobId, against } = {}) {

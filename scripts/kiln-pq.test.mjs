@@ -2,7 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { keypairFromSecret, signBytes, verifyBytes, wrapKey, unwrapKey, signChallenge, verifyChallenge, PQ } from "./kiln-pq.mjs";
 import { seatWallet, loadWallet } from "./kiln-wallet.mjs";
+import { commitBytes } from "./kiln-commit.mjs";
 import { settleRipple } from "./kiln-ripple.mjs";
+
+test("a write is named with SHA-256 and bound past it", () => {
+  const id = commitBytes("kiln");
+  assert.equal(id.sha256.length, 64);
+  assert.equal(id.sha512.length, 128);
+  assert.equal(id.shake256.length, 64);
+  assert.notEqual(id.sha256, id.shake256);
+});
 
 test("pq wallet is deterministic and signs", () => {
   const a = keypairFromSecret("Medina-Lattice-1848!");
@@ -21,6 +30,7 @@ test("ml-kem wraps a vault key", () => {
   const w = keypairFromSecret("wrap-secret-01");
   const packed = wrapKey(w.public.kemPublicKey, Buffer.from("vault-cek-bytes"));
   const open = unwrapKey("wrap-secret-01", packed);
+  assert.equal(packed.kdf, "SHAKE256");
   assert.equal(open.ok, true);
   assert.equal(open.plaintext.toString(), "vault-cek-bytes");
   const bad = unwrapKey("wrong-secret-01", packed);

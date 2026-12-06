@@ -204,6 +204,7 @@ function showSeatCard(box, acc) {
     "/home</code>.</p>" +
     (secret ? "<p>Secret, shown once: <code>" + secret + "</code></p>" : "<p>This sign-in resumed the seat. The old secret still works.</p>") +
     "<p>" + (acc.quota || "200 GB on this computer.") + "</p>" +
+    "<p>SHA-256 names the bytes. SHA-512 and SHAKE256 bind them. ML-KEM-768 wraps the key. ML-DSA-65 signs the seat.</p>" +
     "<p>The public forge is visible. Another person's private computer is not.</p>";
   const go = document.createElement("button");
   go.type = "button";
@@ -482,6 +483,35 @@ video[data-kiln-defer="1"]:not([src]){position:relative}`;
   mo.observe(document.documentElement, { childList: true, subtree: true });
 }
 
+function paintLettering(root) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    const v = n.nodeValue || "";
+    if (v.includes("50 GiB") || v.includes("SHA-256(\"kiln-key:")) nodes.push(n);
+  }
+  for (const node of nodes) {
+    node.nodeValue = node.nodeValue
+      .replaceAll("50 GiB", "200 GB")
+      .replaceAll("SHA-256(\"kiln-key:\" || secret)", "SHA-256 names it. SHAKE256 binds the vault key");
+  }
+}
+
+function installKilnLettering() {
+  const run = () => {
+    try {
+      paintLettering(document.body);
+    } catch {
+      /* the page still loads */
+    }
+  };
+  run();
+  setTimeout(run, 800);
+  setTimeout(run, 2500);
+}
+
 export function installKilnSeat() {
   if (installKilnSeat._on) return;
   installKilnSeat._on = true;
@@ -511,6 +541,11 @@ export function installKilnSeat() {
     installKilnRail();
   } catch {
     /* the more column is best-effort */
+  }
+  try {
+    installKilnLettering();
+  } catch {
+    /* old sentences can wait */
   }
   try {
     installKilnStudio();

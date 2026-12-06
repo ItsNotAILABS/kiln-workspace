@@ -291,7 +291,8 @@ This tree belongs to @${handle}. It is not a shared login.
 - Handle-bound sessions. A secret verifies against this seat only.
 - Wrong secret never opens another account. Timing-safe scrypt.
 - Kiln origin OSS (\`kiln/*\`) is public. Private repos stay with the owner.
-- Vault cipher: AES-256-GCM wrapped by ML-KEM-768 (FIPS 203). The vault key is derived from the secret and never stored.
+- Vault cipher: AES-256-GCM. ML-KEM-768 (FIPS 203) wraps the key. The shared secret is stretched with SHAKE256, not SHA-256. The vault key is derived from the secret and never stored.
+- A write is named with SHA-256, then bound with SHA-512 and SHAKE256.
 - Wallet: ML-DSA-65 (FIPS 204) signs the seat. Address is a commitment to the PQ public keys.
 - Sessions are hashed at rest. Raw bearer never hits disk.
 
